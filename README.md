@@ -8,10 +8,10 @@ Try the browser demo with the included sample, or open several locale files toge
 
 ## Add it to a project
 
-With **Node.js 22+** installed, use the tagged GitHub release from npm. The CLI has no runtime dependencies and runs offline after installation.
+Install [Locale Triage from npm](https://www.npmjs.com/package/locale-triage) with **Node.js 22+**. The CLI has no runtime dependencies and runs offline after installation.
 
 ```sh
-npm install --save-dev https://github.com/gongyunjie98511-maker/locale-triage/archive/refs/tags/v0.2.0.tar.gz
+npm install --save-dev locale-triage
 npx locale-triage messages --source en --placeholders --extra
 ```
 

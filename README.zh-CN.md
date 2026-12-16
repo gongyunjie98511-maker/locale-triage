@@ -8,10 +8,10 @@
 
 ## 安装到项目
 
-使用 **Node.js 22 或更高版本**，通过 npm 安装 GitHub 上的指定版本。工具没有运行时依赖，安装后可以离线使用。
+使用 **Node.js 22 或更高版本**，从 [npm](https://www.npmjs.com/package/locale-triage) 安装 Locale Triage。工具没有运行时依赖，安装后可以离线使用。
 
 ```sh
-npm install --save-dev https://github.com/gongyunjie98511-maker/locale-triage/archive/refs/tags/v0.2.0.tar.gz
+npm install --save-dev locale-triage
 npx locale-triage messages --source en --placeholders --extra
 ```
 
