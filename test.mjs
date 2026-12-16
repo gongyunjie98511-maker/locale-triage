@@ -2,11 +2,15 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from 'node:fs'
+import { mkdtempSync, writeFileSync, mkdirSync, rmSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 
 const file = fileURLToPath(new URL('./check.mjs', import.meta.url))
+const page = readFileSync(new URL('./docs/index.html', import.meta.url), 'utf8')
+const ids = [...page.matchAll(/\bid="([^"]+)"/g)].map(match => match[1])
+assert.equal(ids.length, new Set(ids).size, 'Duplicate HTML id')
+for (const [,id] of page.matchAll(/<use href="#([^"]+)"/g)) assert.ok(ids.includes(id))
 const root = mkdtempSync(join(tmpdir(), 'locale-triage-'))
 const messages = join(root, 'messages')
 const reviews = join(root, 'reviews')
@@ -98,6 +102,23 @@ try {
   cli(2)
   for (const lang of ['fr','en','de']) put(messages, lang, JSON.parse('{"__proto__":"ok","constructor":"ok"}'))
   assert.equal(cli(0, '--source', 'de', '--json').sourceKeys, 2)
+  put(messages, 'en', { title: '{a} / {{ b }}', hello: '{a} {a}', link: 'Go' })
+  put(messages, 'fr', { title: '{{b}} {a}', hello: '{a}', link: 'Go', old: 'old' })
+  put(messages, 'de', { title: '{a} {b}', hello: '{a} {a}', link: 'Go {id}', old: 'alt' })
+  assert.equal(cli(0, '--json').findings, 0)
+  assert.deepEqual(cli(1, '--extra', '--json').counts, { extraKey: 2 })
+  const vars = cli(1, '--placeholders', '--json')
+  assert.deepEqual(vars.counts, { placeholderMismatch: 3 })
+  assert.deepEqual(vars.rows.find(r => r.key === 'title').reasons.placeholderMismatch, ['de'])
+  assert.doesNotMatch(JSON.stringify(vars), /\{a\}/)
+  const all = cli(1, '--placeholders', '--extra', '--json')
+  assert.deepEqual(all.rows[0], { key: 'old', affected: 2, reasons: { extraKey: ['de','fr'] } })
+  assert.equal(all.findings, 5)
+  assert.equal(all.affectedKeys, 4)
+  assert.match(cli(1, '--placeholders', '--markdown'), /placeholderMismatch/)
+  put(messages, 'de', { title: '', hello: '{a} {a}', link: 'Go' })
+  assert.deepEqual(cli(1, '--placeholders', '--json').counts, { missingOrEmpty: 1, placeholderMismatch: 1 })
+  cli(2, '--extra', '--extra')
   const usage = spawnSync(process.execPath, [file, '--help'], { encoding: 'utf8' })
   assert.equal(usage.status, 0)
   assert.match(usage.stdout, /--markdown/)

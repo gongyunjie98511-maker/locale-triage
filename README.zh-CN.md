@@ -1,10 +1,19 @@
 # Locale Triage
 
-[English](README.md) · [参与贡献](CONTRIBUTING.md) · [MIT 许可证](LICENSE)
+[打开在线演示](https://gongyunjie98511-maker.github.io/locale-triage/?lang=zh) · [English](README.md) · [参与贡献](CONTRIBUTING.md) · [MIT 许可证](LICENSE)
 
 一条新文案漏译了 30 种语言，审核清单里只显示一行。每一行都能看到涉及的语言和原因。
 
-只需 **Node.js 22 或更高版本**。检查器只在本地读取 JSON 文件，不联网、不改写字典，无需安装依赖。
+在浏览器里可以编辑示例或同时打开多份 JSON，检查缺译、变量差异和多余键，数据只在浏览器内存中处理。命令行还支持历史对比和审核记录。两者共用同一套规则。
+
+## 安装到项目
+
+使用 **Node.js 22 或更高版本**，通过 npm 安装 GitHub 上的指定版本。工具没有运行时依赖，安装后可以离线使用。
+
+```sh
+npm install --save-dev https://github.com/gongyunjie98511-maker/locale-triage/archive/refs/tags/v0.2.0.tar.gz
+npx locale-triage messages --source en --placeholders --extra
+```
 
 ## 一分钟试用
 
@@ -40,7 +49,9 @@ node check.mjs examples/messages --base examples/before --markdown
 | `node check.mjs messages --base previous/messages` | 默认以英文为源文，对比上一个版本。原文改变而译文未变时提示复核 |
 | `node check.mjs messages --reviews reviews --json` | 对照每种语言的审核记录，输出可供程序处理的报告 |
 
-`--base` 和 `--reviews` 只能选其一。旧目录必须有源语言文件。如果旧版有某种语言而新版没有，工具会报输入错误。新增语言照常检查缺译。工具只跟踪源文中存在的键，不评判语法、翻译质量或占位符，也不检查多余的译文键。
+`--base` 和 `--reviews` 只能选其一。旧目录必须有源语言文件。如果旧版有某种语言而新版没有，工具会报输入错误。新增语言照常检查缺译。
+
+可选的 `--placeholders` 检查简单的 `{name}` 和 `{{ name }}` 变量。变量名支持英文字母、数字、下划线、点和连字符，允许调换顺序，核对重复次数和括号形式。转义、复数和复杂 ICU 语法需要人工复核。`--extra` 检查只出现在译文中的键。同一键优先报告缺译，其次是变量不符，再次是历史变化或审核状态。
 
 ## 审核记录
 
@@ -67,12 +78,16 @@ node check.mjs examples/messages --base examples/before --markdown
 
 ## 接入自动检查
 
-将 `check.mjs` 放进项目的 `scripts` 目录，在 GitHub Actions 获取源码并准备好 Node.js 后加入下列步骤。按实际目录和语言调整命令。
+安装上述开发依赖后，在 GitHub Actions 获取源码并执行 `npm ci` 后加入以下步骤。按实际目录和语言调整命令。直接运行源码时请保持 `check.mjs`、`package.json` 和 `docs/core.js` 的相对位置。
 
 ```yaml
 - name: Check translations
   shell: bash
-  run: node scripts/check.mjs messages --expect es,fr --markdown >> "$GITHUB_STEP_SUMMARY"
+  run: npx --no-install locale-triage messages --expect es,fr --placeholders --markdown >> "$GITHUB_STEP_SUMMARY"
 ```
 
 退出码 0 表示未发现问题，1 表示有待复核项，2 表示参数或输入有误。默认输出纯文本，`--markdown` 与 `--json` 二选一。报告不含译文内容，但会保留键名和语言，分享前请检查键名是否含有内部信息。
+
+## 为什么开发这个工具
+
+我们在为自己的 AI 图片和视频创作网站 [PixelMind AI](https://www.mypixelmind.com/) 维护多语言界面时，发现一条新增文案会在几十种语言中重复报错。Locale Triage 将这些提示归到同一个键下，方便按文案安排复核。在线演示中的编辑器和视频导出示例就取材于这个场景。工具本身可独立使用。

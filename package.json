@@ -1,9 +1,10 @@
 {
   "name": "locale-triage",
-  "version": "0.1.0",
-  "description": "Group missing translations and stale reviews by source key across JSON locale files.",
+  "version": "0.2.0",
+  "description": "Group missing JSON translations, mismatched placeholders, extra keys and stale reviews by source key.",
   "license": "MIT",
-  "private": true,
+  "homepage": "https://gongyunjie98511-maker.github.io/locale-triage/",
+  "keywords": ["i18n", "localization", "translations", "json", "cli"],
   "bin": {
     "locale-triage": "./check.mjs"
   },
@@ -15,11 +16,14 @@
   },
   "files": [
     "check.mjs",
+    "docs/core.js",
+    "CONTRIBUTING.md",
     "README.zh-CN.md",
     "examples/"
   ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/gongyunjie98511-maker/locale-triage.git"
-  }
+  },
+  "type": "module"
 }

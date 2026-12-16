@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Locale Triage · JSON translation checker</title>
+  <meta name="description" content="Compare JSON translations in your browser. Group missing messages, mismatched placeholders and extra keys by language. Your dictionaries stay local.">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="icon" href="./mark.svg">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+  <symbol id="icon-down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+  <symbol id="icon-up" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 15v5h16v-5"/></symbol>
+  <symbol id="icon-reset" viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 1 6"/></symbol>
+  <symbol id="icon-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></symbol>
+  <symbol id="icon-code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+  <symbol id="icon-list" viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10M4 6h1M4 12h1M4 18h1"/></symbol>
+  <symbol id="icon-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M4 16V5a2 2 0 0 1 2-2h10"/></symbol>
+</svg>
+<header><nav class="wrap">
+  <div class="logo"><img src="./mark.svg" alt="" width="34" height="34">Locale Triage</div>
+  <div class="actions"><button id="lang" type="button">中文</button><a href="https://github.com/gongyunjie98511-maker/locale-triage" target="_blank" rel="noopener noreferrer">GitHub <svg><use href="#icon-arrow"/></svg></a></div>
+</nav></header>
+<main class="wrap">
+  <div class="intro">
+    <div><h1 data-i="title">Translation playground</h1><p data-i="intro">Find missing text, changed placeholders and extra keys across JSON dictionaries.</p></div>
+    <div class="actions"><button id="reset"><svg><use href="#icon-reset"/></svg><span data-i="reset">Reset sample</span></button><button id="upload" class="primary"><svg><use href="#icon-up"/></svg><span data-i="upload">Open JSON files</span></button></div>
+  </div>
+  <input id="files" type="file" multiple hidden accept=".json,application/json">
+  <div role="alert" id="notice" hidden></div>
+  <div class="grid">
+    <section class="panel editor">
+      <div class="bar"><h2><svg><use href="#icon-code"/></svg><span data-i="files">Dictionaries</span></h2><button id="add" class="small"><b>＋</b><span data-i="add">Add locale</span></button></div>
+      <div class="tabs" id="tabs" role="group" aria-label="JSON"></div>
+      <div class="code"><pre aria-hidden="true" id="gutter"></pre><textarea id="json" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" translate="no" aria-label="JSON" wrap="off"></textarea></div>
+      <div class="bottom"><span id="stats"></span><div class="actions"><button id="source" class="small"></button><button id="remove" class="small" data-i="remove">Remove</button></div></div>
+    </section>
+    <section class="panel report">
+      <div class="bar"><h2><svg><use href="#icon-list"/></svg><span data-i="report">Review queue</span></h2>
+        <button id="download" class="small"><svg><use href="#icon-down"/></svg><span data-i="download">Export JSON</span></button></div>
+      <div class="status"><div id="summary" aria-live="polite"></div><span class="live" data-i="live">Live</span></div>
+      <div id="filters" class="filters" role="group"></div>
+      <div id="rows" tabindex="0"></div>
+    </section>
+  </div>
+  <div class="privacy"><svg><use href="#icon-lock"/></svg><span data-i="privacy">Processed in your browser. Nothing is uploaded or saved.</span></div>
+  <details id="guide"><summary><span class="terminal">&gt;_</span><span data-i="guide">Run the same checks in your terminal</span></summary>
+    <p data-i="guideBody">With Node.js 22+, run this in a project containing a messages folder. Use one JSON file per locale.</p>
+    <div class="cmd"><code id="command"></code><button id="copy" class="small"><svg><use href="#icon-copy"/></svg><span data-i="copy">Copy</span></button></div>
+    <p data-i="limit">Use nested JSON objects with string values. Simple {name} and {{name}} tokens are checked. Complex ICU messages need manual review.</p>
+  </details>
+  <noscript>Enable JavaScript to run local checks. 请启用 JavaScript 后重试。</noscript>
+</main>
+<footer class="wrap">
+  <div><span data-i="origin">Built for localization work at</span> <a href="https://www.mypixelmind.com/" target="_blank" rel="noopener noreferrer">PixelMind AI <svg><use href="#icon-arrow"/></svg></a><span data-i="product"> · Image and video creation tools</span></div>
+  <a href="https://github.com/gongyunjie98511-maker/locale-triage/issues" target="_blank" rel="noopener noreferrer"><span data-i="feedback">Give feedback</span> <svg><use href="#icon-arrow"/></svg></a>
+</footer>
+<dialog id="new"><form id="newform">
+  <h2 data-i="add">Add locale</h2><label for="name" data-i="name">Locale code</label>
+  <input id="name" placeholder="pt-BR" maxlength="40" required autocomplete="off">
+  <div role="alert" id="hint"></div>
+  <div class="actions"><button type="button" data-i="cancel" id="cancel">Cancel</button><button class="primary" data-i="add">Add locale</button></div>
+</form></dialog>
+</body></html>
