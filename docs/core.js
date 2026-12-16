@@ -100,8 +100,9 @@ export function run(opts, localeNames, read, sha) {
 export function formatReport(report, markdown) {
   const { sourceKeys, findings, affectedKeys, rows, targets } = report
   const total = targets.length
-  const lines = [sourceKeys + ' source keys, ' + total + ' targets, ' +
-    findings + ' findings across ' + affectedKeys + ' keys']
+  const count = (n, unit) => n + ' ' + unit + (n === 1 ? '' : 's')
+  const lines = [count(sourceKeys, 'source key') + ', ' + count(total, 'target') + ', ' +
+    count(findings, 'finding') + ' across ' + count(affectedKeys, 'key')]
   if (markdown && rows.length) {
     lines.push('', '| Key | Affected | Review details |', '| --- | ---: | --- |')
   }

@@ -6,7 +6,7 @@
   "homepage": "https://gongyunjie98511-maker.github.io/locale-triage/",
   "keywords": ["i18n", "localization", "translations", "json", "cli"],
   "bin": {
-    "locale-triage": "./check.mjs"
+    "locale-triage": "check.mjs"
   },
   "scripts": {
     "test": "node test.mjs"
